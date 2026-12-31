@@ -1,69 +1,74 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" connect="width=device-width, initial-scale=1.0">
-        <title>2D Car Race</title>
-        <link rel="stylesheet" href="style.css">
-    </head>
-    <body>
-        <main class="game-box">
-            <div class="top-row">
-                <h1>2D Car Race</h1>
-                <span class="tag">canvas game</span>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" connect="width=device-width, initial-scale=1.0">
+    <title>2D Car Race</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <main class="game-box">
+        <div class="top-row">
+            <h1>2D Car Race</h1>
+            <span class="tag">canvas game</span>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <span class="label">SCORE</span>
+                <span class="value" id="score">0</span>
+            </div>
+            <div class="stat">
+                <span class="label">BEST</span>
+                <span class="value" id="best">0</span>
+            </div>
+            <div class="stat">
+                <span class="label">SPEED (KM/H)</span>
+                <span class="value" id="speed">72</span>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <canvas id="gameCanvas" width="400" height="500" aria-label="2D car race game">
+
+            </canvas>
+
+
+
+            <div class="screen" id="startScreen">
+                <div class="panel">
+                    <h2>Traffic se bacho!</h2>
+                    <p>Car ko left-right karke traffic se bachao aur door tak jao</p>
+                    <p class="keys">Arrow keys &larr; &rarr; ya A / D</p>
+                    <button id="startBtn" type="button">Start Game</button>
+                </div>
             </div>
 
-            <div class="stats">
-                <div class="stat">
-                    <span class="label">SCORE</span>
-                    <span class="value" id="score">0</span>
-                </div>
-                <div class="stat">
-                    <span class="label">BEST</span>
-                    <span class="value" id="best">0</span>
-                </div>
-                <div class="stat">
-                    <span class="label">SPEED (KM/H)</span>
-                    <span class="value" id="speed">72</span>
+            <div class="screen hidden" id="gameOverScreen">
+                <div class="panel">
+                    <h2>Game Over</h2>
+                    <p>Score: <strong id="finalScore>0</strong></p>
+                          <p id=" bestMessage">Best score: 0</p>
+                    <button id="restartBtn" type="button">Play Again</button>
                 </div>
             </div>
-            
-            <div class="game-area">
-                <canvas id="gameCanvas" width="400" height="500" aria-label="2D car race game">
+        </div>
 
-                </canvas>
-            
+        <div class="touch-controls">
+            <button id="leftBtn" type="button" aria-label="Move car left">&larr; Left</button>
+            <button id="rightBtn" type="button" aria-label="Move car right">Right &rarr;</button>
 
-            
-              <div class="screen" id="startScreen">
-                   <div class="panel">
-                       <h2>Traffic se bacho!</h2>
-                       <p>Car ko left-right karke traffic se bachao aur door tak jao</p>
-                       <p class="keys">Arrow keys &larr; &rarr; ya A / D</p>
-                       <button id="startBtn" type="button">Start Game</button>
-                   </div>
-                </div>
+        </div>
 
-                <div class="screen hidden" id="gameOverScreen">
-                    <div class="panel">
-                          <h2>Game Over</h2>
-                          <p>Score: <strong id="finalScore>0</strong></p>
-                          <p id="bestMessage">Best score: 0</p>
-                          <button id="restartBtn" type="button">Play Again</button>
-                    </div>
-                </div>    
-            </div> 
-            
-            <div class="touch-controls">
-                <button id="leftBtn" type="button" aria-label="Move car left">&larr; Left</button>
-                <button id="rightBtn" type="button" aria-label="Move car right">Right &rarr;</button>
+        <p class="note">Speed automatic badhti hai. Bas left aur right control karo.</p>
 
-            </div>
+    </main>
 
-            <p class="note">Speed automatic badhti hai. Bas left aur right control karo.</p>
+    <script src="script.js"></script>
 
-        </main>
 
-        
-    </body>
+</body>
+
 </html>
