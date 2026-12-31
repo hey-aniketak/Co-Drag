@@ -20,3 +20,223 @@ body {
     font-family: Arial , Helvetica, sans-serif
 }
 
+.game-box {
+    width: 430px;
+    max-width: 100%;
+    padding: 12px;
+    background: #f0f0f0;
+    border: 2px solid #1b1b1b;
+
+}
+
+.top-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+
+}
+
+h1 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: 0.3px;
+
+}
+
+.tag {
+    font-family: "Courier New", Courier , monospace;
+    font-size: 12px;
+    color: #5c5c5c;
+    white-space: nowrap;
+
+}
+
+.stats {
+    display: flex;
+    margin-bottom: 9px;
+    background: #fafafa;
+    border: 2px solid #1b1b1b;
+
+}
+
+.stat:last-child {
+    border-right: 0;
+
+}
+
+.label {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.3px;
+    color: #5e5e5e;
+    white-space: nowrap;
+}
+
+.value {
+    display: block;
+    font-family: "Courier New" , Courier , monospace;
+    font-size: 22px;
+    font-weight: bold;
+    line-height: 1;
+}
+
+.game-area {
+    position: relative;
+    overflow: hidden;
+    background: #444444;
+    border: 2px solid #1b1b1b;
+    line-height: 0;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.screen {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.55);
+    line-height: 1.4;
+}
+
+#startScreen {
+    background: rgba(0, 0, 0, 0.18);
+}
+
+.screen.hidden {
+    display: none;
+}
+
+.panel {
+    width: 100%;
+    max-width: 286px;
+    padding: 16px 15px 15px;
+    background: #f4f4f4;
+    border: 2px solid #1b1b1b;
+    text-align: center;
+}
+
+.panel h2 {
+    margin: 0 0 7px;
+    font-size: 22px;
+}
+
+.panel p {
+    margin: 5px 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #333333;
+
+}
+
+.panel .keys {
+    margin: 8px 0 12px;
+    padding: 6px 8px;
+    background: #e2e2e2;
+    border: 1px dashed #777777;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12px;
+    font-weight: bold;
+    color: #222222;
+}
+
+button {
+    padding: 8px 20px;
+    background: #dcdcdc;
+    border: 2px solid #1b1b1b;
+    border-radius: 2px;
+    color: #1b1b1b;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+    button:hover {
+        background: #1b1b1b;
+        color: #f5f5f5;
+
+    }
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+button:active,
+.touch-controls button.pressed {
+    background: #1b1b1b;
+    color: #f5f5f5;
+}
+
+button:focus-visible {
+    outline: 2px dashed #1b1b1b;
+    outline-offset: 2px;
+}
+
+.touch-controls {
+    display: none;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.touch-controls button {
+    flex: 1;
+    padding: 10px 8px;
+    font-size: 15px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.note {
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #555555;
+    text-align: center;
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 620px) {
+    .touch-controls {
+        display: flex;
+    }
+}
+
+@media (max-width: 360px) {
+    .game-box {
+        padding: 10px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .stat{
+        padding: 6px 6px 5px;
+    }
+
+    .label {
+        font-size: 9px;
+    }
+
+    .panel {
+        padding: 15px 12px 14px;
+    }
+}
