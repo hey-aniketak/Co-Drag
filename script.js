@@ -208,3 +208,152 @@ function drawCar(cx, cy, colors, tilt, isPlayer) {
     ctx.restore();
 
 }
+
+function drawTree(x, y, size) {
+    const r = 13 * size;
+
+    ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+    ctx.beginPath();
+    ctx.ellipse(x + 5, y + 6, r, r * 0.85, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#666666";
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#474747";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = "#858585";
+    ctx.beginPath();
+    ctx.arc(x - 3 * size, y - 3 * size, r * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#555555";
+    ctx.beginPath();
+    ctx.arc(x + 4 * size, y + 4 * size, r * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+
+}
+
+function drawSign(x, y) {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+    ctx.beginPath();
+    ctx.ellipse(x + 4, y + 2, 10, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#5a5a5a";
+    ctx.fillRect(x - 2, y - 16, 4, 22);
+
+    ctx.fillStyle = "#ededed";
+    ctx.fillRect(x - 9, y - 24, 18, 11);
+    ctx.strokeStyle = "#3d3d3d";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x - 9, y - 24, 18, 11);
+
+    ctx.fillStyle = "#444444";
+    ctx.fillRect(x - 4, y - 20, 8, 3);
+
+}
+
+
+function drawRock(x, y, size) {
+    const r = 9 * size;
+
+    ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+    ctx.beginPath();
+    ctx.ellipse(x + 4, y + 4, r, r * 0.7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#939393";
+    ctx.beginPath();
+    ctx.moveTo(x - r, y + 2);
+    ctx.lineTo(x - r * 0.5, y - r * 0.7);
+    ctx.lineTo(x + r * 0.3, y - r * 0.9);
+    ctx.lineTo(x + r, y - r * 0.2);
+    ctx.lineTo(x + r * 0.7, y + r * 0.7);
+    ctx.lineTo(x - r * 0.4, y + r * 0.8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = ":#5e5e5e";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+}
+
+function drawBush(x, y, size) {
+    const r = 7 * size;
+
+    ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+    ctx.beginPath();
+    ctx.ellipse(x + 3, y + 4, r * 1.6, r, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#777777";
+    ctx.beginPath();
+    ctx.arc(x - r * 0.7, y, r, 0, Math.PI * 2);
+    ctx.arc(x + r * 0.8, y + 2, r * 0.9, 0, Math.PI * 2);
+    ctx.arc(x, y - r * 0.5, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#565656";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+}
+
+function drawScenery() {
+    for (const item of SCENERY) {
+        const y = ((item.at + roadOffset) % SCENERY_SPAN) - 100;
+        if (y < -45 || y > H + 45) {
+            continue;
+        }
+
+        const x = item.side === "left" ? 25 : W - 25;
+        if (item.type === "tree") {
+            drawTree(x, y, item.size);
+
+        } else if (item.type === "sign") {
+            drawSign(x, y);
+
+        } else if (item.type === "rock") {
+            drawRock(x, y, item.size);
+
+
+        } else {
+            drawBush(x, y, item.size);
+        }
+    }
+}
+
+
+function drawBackground() {
+
+    ctx.fillStyle = "#c8c8c8";
+    ctx.fillStyle(0, 0, W, H);
+
+    const stripH = 70;
+    const stripOffset = roadOffset % (stripH * 2);
+    ctx.fillStyle = "#c0c0c0";
+    for (let y = stripOffset - stripH * 2; y < H + stripH; y += stripH * 2) {
+        ctx.fillRect(0, y, ROAD_LEFT, stripH);
+        ctx.fillRect(ROAD_RIGHT, y, W - ROAD_RIGHT, stripH);
+    }
+
+    ctx.fillStyle = "#444444";
+    ctx.fillRect(ROAD_LEFT, 0, ROAD_RIGHT - ROAD_LEFT, H);
+
+
+    const tileH = 110;
+    const tileOffset = roadOffset % (tileH * 2);
+    ctx.fillStyle = "#3f3f3f";
+    for (let y = tileOffset - tileH * 2; y < H + tileH * 2; y += tileH * 2) {
+        ctx.fillRect(ROAD_LEFT, y, ROAD_RIGHT - ROAD_LEFT, tileH);
+
+    }
+
+    ctx.fillStyle = "#eeeeee";
+    ctx.fillRect(ROAD_LEFT + 8, 0, 4, H);
+    ctx.fillRect(ROAD_RIGHT - 12, 0, 4, H);
+
+
+}
