@@ -116,7 +116,7 @@ function roundedRect(x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
     ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + W, y, x + W, y + r);
+    ctx.quadraticCurveTo(x + w , y , x + w , y + r);
     ctx.lineTo(x + w, y + h - r);
     ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
     ctx.lineTo(x + r, y + h);
@@ -329,7 +329,7 @@ function drawScenery() {
 function drawBackground() {
 
     ctx.fillStyle = "#c8c8c8";
-    ctx.fillStyle(0, 0, W, H);
+    ctx.fillRect(0, 0, W, H);
 
     const stripH = 70;
     const stripOffset = roadOffset % (stripH * 2);
@@ -356,4 +356,276 @@ function drawBackground() {
     ctx.fillRect(ROAD_RIGHT - 12, 0, 4, H);
 
 
+    const dashH = 32;
+    const dashGap = 30;
+    const dashPeriod = dashH + dashGap;
+    const dashOffset = roadOffset % dashPeriod;
+    ctx.fillStyle = "#ebebeb";
+    for (let i = 0; i < 2; i++) {
+        const x = 150 + i * 100;
+        for (let y = dashOffset - dashPeriod; y < H + dashPeriod; y += dashPeriod) {
+            ctx.fillRect(x - 2.5, y, 5, dashH);
+
+        }
+    }
 }
+
+function drawPreviewCars() {
+    drawCar(LANES[0], 60, TRAFFIC_COLORS[0], 0, false);
+    drawCar(LANES[2], 98, TRAFFIC_COLORS[2], 0, false);
+    drawCar(LANES[2], 456, TRAFFIC_COLORS[1], 0, false);
+}
+
+function draw() {
+    drawBackground();
+    drawScenery();
+
+
+    if (state === "ready") {
+        drawPreviewCars();
+        drawCar(W / 2, PLAYER_Y, PLAYER_COLORS, 0, true);
+        return;
+    }
+
+    for (const car of traffic) {
+        drawCar(car.x, car.y, car.colors, 0, false);
+
+    }
+    const tilt = Math.max(-1, Math.min(1, player.vx / 220)) * 0.06;
+    drawCar(player.x, PLAYER_Y, PLAYER_COLORS, tilt, true);
+
+}
+
+function resetGame() {
+    score = 0;
+    worldSpeed = START_SPEED;
+    roadOffset = 0;
+    traffic = [];
+    distanceSinceSpawn = 0;
+    nextRowGap = 260 + Math.random() * 45;
+    lastRowWasDouble = false;
+    lastSingleBlockedLane = 1;
+    keys.left = false;
+    keys.right = false;
+    player.x = W / 2;
+    player.vx = 0;
+    scoreE1.textContent = "0";
+    speedE1.textContent = Math.round(START_SPEED * 0.3);
+
+}
+
+function startGame() {
+    if (state === "playing") {
+        return;
+
+    }
+
+    resetGame();
+    state = "playing";
+    startScreen.classList.add("hidden");
+    gameOverScreen.classList.add("hidden");
+    spawnRow();
+
+    if (document.activeElement && document.activeElement.blur) {
+        document.activeElement.blur();
+    }
+
+
+}
+function endGame() {
+    state = "gameover";
+    keys.left = false;
+    keys.right = false;
+
+
+    const finalScore = Math.floor(score);
+    scoreE1.textContent = finalScore;
+    finalScoreE1.textContent = finalScore;
+
+    if (finalScore > best) {
+        best = finalScore;
+        saveBest(best);
+        bestE1.textContent = best;
+        bestMessageE1.textContent = "New best score!";
+
+    } else {
+        bestMessageE1.textContent = "Best score:" + best;
+    }
+
+    gameOverScreen.classList.remove("hidden");
+}
+
+function spawnRow() {
+    let lanes = [];
+    const doubleChance = Math.max(0, Math.min(0.35, (score - 70) / 1500));
+
+    if (!lastRowWasDouble && Math.random() < doubleChance) {
+
+        let freeLane;
+        if (lastSingleBlockedLane === 1) {
+            freeLane = 1;
+        } else if (lastSingleBlockedLane === 0) {
+            freeLane = Math.random() < 0.5 ? 1 : 2;
+
+        } else {
+            freeLane = Math.random() < 0.5 ? 0 : 1;
+
+        }
+        for (let i = 0; i < 3; i++) {
+            if (i !== freeLane) {
+                lanes.push(i);
+
+            }
+        }
+        lastRowWasDouble = true;
+
+    } else {
+        const lane = Math.floor(Math.random() * 3);
+        lanes.push(lane);
+        lastSingleBlockedLane = lane;
+        lastRowWasDouble = false;
+
+    }
+
+    for (const lane of lanes) {
+        const colors = TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)];
+        traffic.push({
+            x: LANES[lane],
+            y: -CAR_H / 2 - 10,
+            colors: colors
+        });
+    }
+}
+
+function update(dt) {
+    worldSpeed = Math.min(MAX_SPEED, START_SPEED + score * 0.45);
+    score += worldSpeed * 0.055 * dt;
+    roadOffset += worldSpeed * dt;
+
+    let direction = 0;
+    if (keys.left) {
+        direction -= 1;
+    }
+    if (keys.right) {
+        direction += 1;
+    }
+
+    const targetVx = direction * 260;
+    player.vx += (targetVx - player.vx) * Math.min(1, dt * 12);
+    player.x += player.vx * dt;
+
+    const minX = ROAD_LEFT + 34;
+    const maxX = ROAD_RIGHT - 34;
+    if (player.x < minX) {
+        player.x = minX;
+        player.vx = 0;
+
+    }
+    if (player.x > maxX) {
+        player.x = maxX;
+        player.vx = 0;
+
+    }
+    const trafficStep = worldSpeed * TRAFFIC_SPEED_PART * dt;
+    distanceSinceSpawn += trafficStep;
+
+    if (distanceSinceSpawn >= nextRowGap) {
+        spawnRow();
+        distanceSinceSpawn = 0;
+        nextRowGap = 260 + Math.random() * 45;
+    }
+
+    for (let i = traffic.length - 1; i >= 0; i--) {
+        const car = traffic[i];
+        car.y += trafficStep;
+
+        if (Math.abs(car.x - player.x) < CAR_W - 8 && Math.abs(car.y - PLAYER_Y) < CAR_H - 10) {
+            endGame();
+            return;
+        }
+        if (car.y - CAR_H / 2 > H) {
+            traffic.splice(i, 1);
+
+        }
+    }
+
+    scoreE1.textContent = Math.floor(score);
+    speedE1.textContent = Math.round(worldSpeed * 0.3);
+}
+
+function gameLoop(now){
+    let dt = (now - lastTime) / 1000;
+    lastTime = now;
+
+    if (dt < 0) {
+        dt = 0;
+    }
+    if (dt > 0.05) {
+        dt = 0.05;
+    }
+    if (state === "playing") {
+        update(dt);
+    }
+
+    draw();
+    requestAnimationFrame(gameLoop);
+}
+
+
+window.addEventListener("keydown", function ( event){
+    if (event.code === "ArrowLeft" || event.code === "KeyA"){
+        keys.left = true;
+        event.preventDefault();
+
+    }
+    else if (event.code === "ArrowRight" || event.code === "KeyD"){
+        keys.right = true;
+        event.preventDefault();
+    } else if (event.code === "Space" || event.code === "Enter"){
+        event.preventDefault();
+        if(state !== "playing"){
+            startGame();
+        }
+    }
+});
+
+window.addEventListener("keyup", function (event){
+    if (event.code === "ArrowLeft" || event.code === "KeyA"){
+        keys.left = false;
+    }
+    if(event.code === "ArrowRight" || event.code === "KeyD"){
+        keys.right = false;
+    }
+});
+
+window.addEventListener("blur", function () {
+    keys.left = false;
+    keys.right = false;
+});
+
+function bindHoldButton(button, key) {
+    function press(event){
+        event.preventDefault();
+        keys[key] = true;
+        button.classList.add("pressed");
+    }
+
+    function release(){
+        keys[key] = false;
+        button.classList.remove("pressed");
+    }
+
+    button.addEventListener("pointerdown",press);
+    button.addEventListener("pointerup",release);
+    button.addEventListener("pointercancel",release);
+    button.addEventListener("pointerleave",release);
+
+}
+
+bindHoldButton(leftBtn,"left");
+bindHoldButton(rightBtn, "right");
+startBtn.addEventListener("click",startGame);
+restartBtn.addEventListener("click",startGame);
+
+resetGame();
+requestAnimationFrame(gameLoop);
